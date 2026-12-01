@@ -76,6 +76,16 @@ body.ui-off #badge{display:none!important}
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
+  // В приложении скрываем статус-бар (время, батарея, сеть, уведомления)
+  try{
+    var SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;
+    if(SB){
+      var hideSB=function(){try{SB.hide()}catch(_){}};
+      hideSB();
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)hideSB()});
+      document.addEventListener('pointerup',function(){setTimeout(hideSB,1500)});
+    }
+  }catch(_){}
   var v=$('v'),stage=$('stage'),a=$('a'),deg=$('deg'),fit=$('fit'),badge=$('badge');
   var angle=0,url=null,zoom=1,px=0,py=0;
   function norm(x){x=x%360;return x<0?x+360:x}
