@@ -25,3 +25,9 @@ npx cap open android      # затем Run ▶ или Build → Build APK
 
 ## Изменение интерфейса
 Правьте `www/index.html`, затем `npx cap sync`.
+
+## Если папки `.github` не видно
+Папки, начинающиеся с точки, скрыты на телефоне и при загрузке через сайт GitHub.
+В корне лежит копия `android.yml`. В репозитории нажмите Add file → Create new file,
+в поле имени введите `.github/workflows/android.yml` (слэши создадут папки)
+и вставьте содержимое файла `android.yml`.

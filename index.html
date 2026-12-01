@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Поворот видео</title>
+<style>
+:root{--bg:#eef1f5;--surf:#fff;--ink:#161a22;--mute:#667085;--line:#d5dae3;--acc:#0a7d6e;--onacc:#fff;--stage:#0d0f14;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--surf:#1c212b;--ink:#eef0f6;--mute:#98a2b3;--line:#2c3340;--acc:#5eead4;--onacc:#06231f}}
+:root[data-theme="dark"]{--bg:#12151b;--surf:#1c212b;--ink:#eef0f6;--mute:#98a2b3;--line:#2c3340;--acc:#5eead4;--onacc:#06231f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;min-height:0;background:var(--stage);position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+#v{position:absolute;left:50%;top:50%;background:#000;transform-origin:center;display:none}
+#empty{color:#cfd5e1;text-align:center;padding:24px;max-width:300px}
+#empty b{display:block;font-size:20px;margin-bottom:8px;color:#fff}
+#badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums;display:none}
+#panel{background:var(--surf);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+button,.btn{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p,.btn.p{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.btn{display:inline-flex;align-items:center}
+input[type=range]{flex:1;accent-color:var(--acc);height:32px;min-width:0}
+#deg{width:84px;text-align:center;font:600 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:8px 4px;min-height:44px}
+.presets{display:flex;gap:8px;overflow-x:auto}
+.presets button{flex:0 0 auto;padding:9px 14px}
+label.fit{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-left:auto}
+.t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
+#show{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;opacity:.12;display:none;z-index:5;padding:0;font-size:18px;align-items:center;justify-content:center}
+#show:focus-visible{opacity:.9}
+body.ui-off #panel{display:none}
+body.ui-off #show{display:flex}
+body.ui-off #badge{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="empty"><b>Выберите видео</b>Затем поворачивайте его ползунком или двумя пальцами — на любой угол от 0° до 360°.</div>
+  <video id="v" playsinline loop></video>
+  <div id="badge">0°</div>
+</div>
+<div id="panel">
+  <div class="row">
+    <label class="btn p" tabindex="0">Открыть видео<input id="f" type="file" accept="video/*" hidden></label>
+    <button id="play" disabled aria-label="Играть или пауза">▶</button>
+    <span class="t" id="cur">0:00</span>
+    <input id="seek" type="range" min="0" max="1000" value="0" disabled aria-label="Перемотка">
+    <span class="t" id="dur">0:00</span>
+  </div>
+  <div class="row">
+    <button id="m1" aria-label="Минус 1 градус">−1°</button>
+    <input id="a" type="range" min="0" max="360" step="1" value="0" aria-label="Угол поворота">
+    <button id="p1" aria-label="Плюс 1 градус">+1°</button>
+    <input id="deg" type="number" min="0" max="360" value="0" inputmode="numeric" aria-label="Угол в градусах">
+  </div>
+  <div class="row">
+    <span class="t" style="min-width:64px;text-align:left">Масштаб</span>
+    <input id="z" type="range" min="100" max="600" step="5" value="100" aria-label="Масштаб">
+    <span class="t" id="zl" style="min-width:48px">100%</span>
+    <button id="zr" aria-label="Сбросить масштаб">Сброс</button>
+  </div>
+  <div class="row">
+    <div class="presets">
+      <button data-a="0">0°</button><button data-a="45">45°</button><button data-a="90">90°</button><button data-a="180">180°</button><button data-a="270">270°</button>
+    </div>
+    <label class="fit"><input id="fit" type="checkbox" checked> Вписать</label>
+    <button id="hide" aria-label="Скрыть панель">Скрыть</button>
+  </div>
+</div>
+<button id="show" aria-label="Показать панель">☰</button>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var v=$('v'),stage=$('stage'),a=$('a'),deg=$('deg'),fit=$('fit'),badge=$('badge');
+  var angle=0,url=null,zoom=1,px=0,py=0;
+  function norm(x){x=x%360;return x<0?x+360:x}
+  function layout(){
+    if(!v.videoWidth)return;
+    var sw=stage.clientWidth,sh=stage.clientHeight,ar=v.videoWidth/v.videoHeight;
+    var w=sw,h=sw/ar; if(h>sh){h=sh;w=sh*ar}
+    v.style.width=w+'px';v.style.height=h+'px';
+    var r=angle*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));
+    var k=(fit.checked?Math.min(sw/(w*c+h*s),sh/(w*s+h*c)):1)*zoom;
+    v.style.transform='translate(-50%,-50%) translate('+px+'px,'+py+'px) rotate('+angle+'deg) scale('+k+')';
+  }
+  function set(x,fromInput){
+    angle=Math.round(norm(x)*10)/10;
+    if(fromInput!=='a')a.value=Math.round(angle);
+    if(fromInput!=='d')deg.value=Math.round(angle);
+    badge.textContent=angle+'°';
+    layout();
+  }
+  a.addEventListener('input',function(){set(+a.value,'a')});
+  deg.addEventListener('input',function(){if(deg.value!=='')set(+deg.value,'d')});
+  deg.addEventListener('change',function(){set(+deg.value||0)});
+  $('m1').onclick=function(){set(angle-1)};
+  $('p1').onclick=function(){set(angle+1)};
+  document.querySelectorAll('.presets button').forEach(function(b){b.onclick=function(){set(+b.dataset.a)}});
+  fit.addEventListener('change',layout);
+  window.addEventListener('resize',layout);
+
+  $('f').addEventListener('change',function(e){
+    var f=e.target.files[0];if(!f)return;
+    if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(f);v.src=url;
+    v.style.display='block';$('empty').style.display='none';badge.style.display='block';
+    ['play','seek'].forEach(function(i){$(i).disabled=false});
+    v.play().catch(function(){});
+  });
+  v.addEventListener('loadedmetadata',function(){layout();$('dur').textContent=fmt(v.duration)});
+  function fmt(t){t=Math.floor(t||0);var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s}
+  $('play').onclick=function(){v.paused?v.play():v.pause()};
+  v.addEventListener('play',function(){$('play').textContent='❚❚'});
+  v.addEventListener('pause',function(){$('play').textContent='▶'});
+  var seeking=false;
+  v.addEventListener('timeupdate',function(){
+    $('cur').textContent=fmt(v.currentTime);
+    if(!seeking&&v.duration)$('seek').value=v.currentTime/v.duration*1000;
+  });
+  $('seek').addEventListener('input',function(){seeking=true;if(v.duration)v.currentTime=$('seek').value/1000*v.duration});
+  $('seek').addEventListener('change',function(){seeking=false});
+
+  // Поворот двумя пальцами прямо во время просмотра
+  var pts={},startAng=0,startRot=0,startDist=1,startZoom=1;
+  function dist(p){return Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)||1}
+  function two(){var k=Object.keys(pts);return k.length>=2?[pts[k[0]],pts[k[1]]]:null}
+  function ang(p){return Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x)*180/Math.PI}
+  stage.addEventListener('pointerdown',function(e){
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    var t=two();if(t){startAng=ang(t);startRot=angle;startDist=dist(t);startZoom=zoom}
+  });
+  stage.addEventListener('pointermove',function(e){
+    var o=pts[e.pointerId];if(!o)return;
+    var n={x:e.clientX,y:e.clientY};pts[e.pointerId]=n;
+    var t=two();
+    if(t){set(startRot+ang(t)-startAng);setZoom(startZoom*dist(t)/startDist)}
+    else if(zoom>1){px+=n.x-o.x;py+=n.y-o.y;layout()}
+  });
+  function up(e){delete pts[e.pointerId]}
+  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+  stage.addEventListener('wheel',function(e){e.preventDefault();set(angle+(e.deltaY>0?1:-1))},{passive:false});
+  function setZoom(z){
+    zoom=Math.min(6,Math.max(1,z));
+    if(zoom===1){px=0;py=0}
+    $('z').value=Math.round(zoom*100);
+    $('zl').textContent=Math.round(zoom*100)+'%';
+    layout();
+  }
+  $('z').addEventListener('input',function(){setZoom($('z').value/100)});
+  $('zr').onclick=function(){setZoom(1)};
+  stage.addEventListener('dblclick',function(){setZoom(zoom>1?1:2.5)});
+  function ui(off){document.body.classList.toggle('ui-off',off);setTimeout(layout,0)}
+  $('hide').onclick=function(){ui(true)};
+  $('show').onclick=function(){ui(false)};
+  if(window.ResizeObserver)new ResizeObserver(layout).observe(stage);
+  set(0);
+})();
+</script>
+</body>
+</html>
