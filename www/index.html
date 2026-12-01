@@ -26,9 +26,10 @@ button.p,.btn.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)
 .btn{display:inline-flex;align-items:center}
 input[type=range]{flex:1;accent-color:var(--acc);height:32px;min-width:0}
 #deg{width:84px;text-align:center;font:600 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:8px 4px;min-height:44px}
-.presets{display:flex;gap:8px;overflow-x:auto}
+.presets{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;align-items:center}
+#hide{flex:0 0 auto}
 .presets button{flex:0 0 auto;padding:9px 14px}
-label.fit{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-left:auto}
+label.fit{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-left:auto;flex:0 0 auto;white-space:nowrap;padding-left:6px}
 .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
 #show{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;opacity:.12;display:none;z-index:5;padding:0;font-size:18px;align-items:center;justify-content:center}
 #show:focus-visible{opacity:.9}
@@ -66,8 +67,8 @@ body.ui-off #badge{display:none!important}
   <div class="row">
     <div class="presets">
       <button data-a="0">0°</button><button data-a="45">45°</button><button data-a="90">90°</button><button data-a="180">180°</button><button data-a="270">270°</button>
+      <label class="fit"><input id="fit" type="checkbox" checked> Вписать</label>
     </div>
-    <label class="fit"><input id="fit" type="checkbox" checked> Вписать</label>
     <button id="hide" aria-label="Скрыть панель">Скрыть</button>
   </div>
 </div>
